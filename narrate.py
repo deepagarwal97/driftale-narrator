@@ -1,6 +1,7 @@
 """
 Narrates Driftale episodes with free, open voices and sends the sound to Driftale. It holds no stories: it asks Driftale
-what still needs narrating, with NARRATOR_KEY, which can do nothing else. It never prints the words of a story.
+what still needs narrating, with NARRATOR_KEY, which can do nothing else. Its logs are public, so it prints only hidden episode ids
+and times: never a story's name, title or words.
 
     DRIFTALE_URL=https://... NARRATOR_KEY=... python narrate.py <language> <woman|man> [accent] [--hours 5.3] [--most 1]
 
@@ -161,9 +162,9 @@ def main():
         try:
             with tempfile.TemporaryDirectory() as at:
                 seconds = narrate(job, speak, voice, accent, lang, at)
-            done += 1; print(f"{job['story']} #{job['number']}: {seconds:.0f} s of sound, made in {time.time() - t0:.0f} s", flush=True)
+            done += 1; print(f"episode {job['episode']}: {seconds:.0f} s of sound, made in {time.time() - t0:.0f} s", flush=True)
         except Exception as error:  # the type only: a message could quote the story
-            print(f"{job['story']} #{job['number']}: failed ({type(error).__name__})", flush=True)
+            print(f"episode {job['episode']}: failed ({type(error).__name__})", flush=True)
     print(f"done {done} of {len(jobs)}", flush=True)
 
 if __name__ == "__main__":
