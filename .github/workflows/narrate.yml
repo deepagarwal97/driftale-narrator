@@ -11,7 +11,8 @@ on:
         required: false
   schedule:
     - cron: "17 */6 * * *"
-concurrency: { group: narrate, cancel-in-progress: false }
+# A run by hand for a few voices goes alongside the regular one; regular runs wait for each other.
+concurrency: { group: "narrate-${{ github.event.inputs.only || 'all' }}", cancel-in-progress: false }
 permissions: { contents: read }
 # pipefail: a narrator that crashes must fail its job, even though its output goes through grep.
 defaults: { run: { shell: "bash -eo pipefail {0}" } }
