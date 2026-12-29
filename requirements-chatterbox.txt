@@ -5,3 +5,4 @@ chatterbox-tts==0.1.7
 supertonic
 kokoro-onnx==0.6.1
 soundfile
+setuptools<81
