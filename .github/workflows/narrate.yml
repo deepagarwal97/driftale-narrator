@@ -85,7 +85,8 @@ jobs:
         uses: actions/checkout@v4
       - if: steps.need.outputs.go == 'yes'
         uses: actions/setup-python@v5
-        with: { python-version: "3.11", cache: pip, cache-dependency-path: "requirements-*.txt" }
+        # Chatterbox runs on 3.13, as tested; Parler on 3.11, which its older packages need.
+        with: { python-version: "${{ matrix.speech.engine == 'chatterbox' && '3.13' || '3.11' }}", cache: pip, cache-dependency-path: "requirements-*.txt" }
       - if: steps.need.outputs.go == 'yes'
         uses: actions/cache@v4
         with: { path: "~/.cache/huggingface\nvoices", key: "models-${{ matrix.speech.engine }}-v2" }
