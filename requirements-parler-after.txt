@@ -1,0 +1,2 @@
+# Installed after the rest: parler-tts asks for an older protobuf, but its tokenizer needs this one (it works; pip only warns).
+protobuf>=5.27
