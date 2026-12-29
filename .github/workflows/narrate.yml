@@ -14,6 +14,17 @@ on:
 concurrency: { group: narrate, cancel-in-progress: false }
 permissions: { contents: read }
 jobs:
+  # Nothing stays behind: the logs of every earlier run are deleted, and the runs themselves, so the public page keeps no trace.
+  # (This run's own log goes at the start of the next one.) The cache holds only the free voice models.
+  tidy:
+    runs-on: ubuntu-latest
+    permissions: { actions: write }
+    steps:
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs?per_page=100&status=completed" --jq '.workflow_runs[].id'); do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/runs/$id" > /dev/null || true
+          done
   narrate:
     runs-on: ubuntu-latest
     timeout-minutes: 345
