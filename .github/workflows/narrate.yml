@@ -13,6 +13,8 @@ on:
     - cron: "17 */6 * * *"
 concurrency: { group: narrate, cancel-in-progress: false }
 permissions: { contents: read }
+# pipefail: a narrator that crashes must fail its job, even though its output goes through grep.
+defaults: { run: { shell: "bash -eo pipefail {0}" } }
 jobs:
   # Nothing stays behind: the logs of every earlier run are deleted, and the runs themselves, so the public page keeps no trace.
   # (This run's own log goes at the start of the next one.) The cache holds only the free voice models.
@@ -86,7 +88,7 @@ jobs:
         with: { python-version: "3.11", cache: pip, cache-dependency-path: "requirements-*.txt" }
       - if: steps.need.outputs.go == 'yes'
         uses: actions/cache@v4
-        with: { path: "~/.cache/huggingface\nvoices", key: "models-${{ matrix.speech.engine }}-v1" }
+        with: { path: "~/.cache/huggingface\nvoices", key: "models-${{ matrix.speech.engine }}-v2" }
       - if: steps.need.outputs.go == 'yes'
         name: Install the voice
         run: |
