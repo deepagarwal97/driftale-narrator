@@ -130,7 +130,8 @@ def length(f):
 
 def narrate(job, speak, voice, accent, lang, at):
     raw = []
-    for i, text in enumerate(job["segments"]):
+    # "spoken": the same words with names respelled so this voice says them right. Driftale keeps that list, not this repository.
+    for i, text in enumerate(job.get("spoken") or job["segments"]):
         speak(text, f"{at}/{i:02}.wav"); raw.append(f"{at}/{i:02}.wav")
     total = sum(length(f) for f in raw) + PAUSE * (len(raw) - 1)
     # Too long for an episode: everything a little faster, never more than a quarter.
