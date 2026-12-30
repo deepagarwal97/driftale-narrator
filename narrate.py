@@ -43,7 +43,7 @@ def parler(lang, voice):
     import torch, soundfile
     from parler_tts import ParlerTTSForConditionalGeneration
     from transformers import AutoTokenizer
-    torch.set_num_threads(os.cpu_count() or 4)
+    torch.set_num_threads(max(1, (os.cpu_count() or 4) - 1))  # leave one CPU for the runner, or GitHub loses it
     name = "ai4bharat/indic-parler-tts"
     model = ParlerTTSForConditionalGeneration.from_pretrained(name).eval()
     tok, dtok = AutoTokenizer.from_pretrained(name), AutoTokenizer.from_pretrained(model.config.text_encoder._name_or_path)
@@ -106,7 +106,7 @@ def sample(lang, voice, accent, file):
 def chatterbox(lang, voice, accent):
     import torch
     from chatterbox.mtl_tts import ChatterboxMultilingualTTS
-    torch.set_num_threads(os.cpu_count() or 4)
+    torch.set_num_threads(max(1, (os.cpu_count() or 4) - 1))  # leave one CPU for the runner, or GitHub loses it
     ref = os.path.join(tempfile.gettempdir(), f"sample-{lang}-{voice}.wav"); sample(lang, voice, accent, ref)
     model = ChatterboxMultilingualTTS.from_pretrained(device="cpu")
     def say(text):
