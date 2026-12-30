@@ -91,6 +91,13 @@ def sample(lang, voice, accent, file):
         name = {("gb", "woman"): "bf_emma", ("gb", "man"): "bm_george", ("us", "woman"): "af_heart", ("us", "man"): "am_michael"}[(accent, voice)]
         sound, rate = k.create(line, voice=name, speed=0.95, lang="en-gb" if accent == "gb" else "en-us")
         soundfile.write(file, sound, rate)
+    elif lang == "zh":  # Supertonic has no Chinese; Kokoro's Chinese voices do
+        import soundfile
+        from kokoro_onnx import Kokoro
+        from misaki import zh
+        k, sounds = Kokoro(f"{VOICES}/kokoro/model.onnx", f"{VOICES}/kokoro/voices.bin"), zh.ZHG2P()(line)
+        sound, rate = k.create(sounds[0] if isinstance(sounds, tuple) else sounds, voice="zm_yunxi" if voice == "man" else "zf_xiaoxiao", speed=0.95, is_phonemes=True)
+        soundfile.write(file, sound, rate)
     else:
         from supertonic import TTS
         tts = TTS(); style = tts.get_voice_style(voice_name="M1" if voice == "man" else "F1")
