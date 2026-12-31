@@ -64,7 +64,13 @@ def sentences(text):
     for p in parts:
         if out and len(out[-1]) < 25: out[-1] += ("" if re.search(r"[。！？]$", out[-1]) else " ") + p
         else: out.append(p)
-    return out
+    # A piece of less than two words (a closing » set apart, as French writes it, or a lone "Oui.") goes with the
+    # sentence before it: Chatterbox breaks on text that short.
+    kept = []
+    for p in out:
+        if kept and len(re.findall(r"\w+", p)) < 2: kept[-1] += " " + p
+        else: kept.append(p)
+    return [p for p in kept if re.search(r"\w", p)]
 
 def by_sentence(say, rate):
     import numpy, soundfile
